@@ -20,7 +20,7 @@ header button{font-size:15px;padding:4px 10px}
 .tag{position:absolute;left:8px;top:6px;margin:0;padding:1px 9px;border-radius:7px;background:#1b1a2bd0;font-size:14px;pointer-events:none}
 [data-level=down] .tag{left:16.500%}/* clear of the pipe */
 /* The collar that joins the cats' pipe across the gap between stacked rooms. --k is the room scale (set in game.js). */
-#joint{display:none;position:absolute;width:calc(104px*var(--k));height:calc(8px + 40px*var(--k));transform:translate(-50%,-50%);border-radius:calc(9px*var(--k));background:linear-gradient(90deg,#8d7e82 14%,#c9a27f 14% 24%,#8d7e82 24%);border:max(2px,7px*var(--k)) solid #17131f;pointer-events:none}
+#joint{display:none;position:absolute;width:calc(101px*var(--k));height:calc(8px + 45px*var(--k));transform:translate(-50%,-50%);background:url(pictures/collar.webp) 0 0/100% 100%;pointer-events:none}
 .stacked>#joint{display:block}
 .hearts{position:absolute;width:120px;height:60px;pointer-events:none;z-index:2}
 .hearts i{position:absolute;left:0;bottom:0;font:normal 46px/1 system-ui,sans-serif;color:#ff7d8c;-webkit-text-stroke:3px #17131f;paint-order:stroke fill;opacity:0;animation:heart 1.4s ease-out}
@@ -66,6 +66,7 @@ dialog .go{background:var(--plum);border-color:var(--gold)}
 .pic{display:block;width:100%;max-height:66dvh}
 #end img{height:min(38dvh,330px)}
 #end img.cat{height:min(11dvh,95px)}
+#end .gear{height:58px;float:right;margin:0 0 4px 12px}
 #end .pair{display:flex;justify-content:center;align-items:flex-end;gap:4px;padding:16px 8px 0;border-radius:10px;background:radial-gradient(circle at 50% 45%,#fff0b8,#f2ae55 38%,#7a3f6b 78%)}
 @media(max-width:480px){h1{font-size:18px}header{gap:5px;padding:5px 8px}header button{padding:4px 8px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.ring,.flow{animation:none}.hearts i{animation:none;opacity:1}.move,#tiles svg{transition:none}}
@@ -93,6 +94,6 @@ dialog .go{background:var(--plum);border-color:var(--gold)}
   #closeBody:has(>#tiles)>:not(#tiles),#closeBody:has(>.pic)>:not(.pic),#end>:not(.pair){grid-column:2}
   #tiles{width:min(82dvh,54vw)}
   .pic{width:min(54vw,calc(82dvh*1.33));max-height:82dvh}
-  #end img{height:62dvh}#end img.cat{height:18dvh}
+  #end img{height:62dvh}#end img.cat{height:18dvh}#end .gear{height:44px}
 }
 @media(orientation:landscape) and (max-height:480px) and (max-width:700px){#talk{grid-template-columns:1fr 10px}#talk img{display:none}#talk b{display:inline;font-size:14px;margin-right:5px}#bar .hero{width:46px;height:46px}#bar .item{width:50px}}

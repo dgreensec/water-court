@@ -92,7 +92,7 @@ function drawHero(n, dist = -1, pose = heroes[n].pose || 'front') {
 }
 function pose(n, p, dir) { const h = heroes[n]; h.pose = p; if (h.walking) return; if (dir) h.dir = dir; drawHero(n); }
 // Have every picture ready before it is first needed, so nobody blinks out mid-step.
-const ready = ['cuddlez-loaf', 'coffee-rope', 'wheel', 'wheel-open', 'door-open', ...Object.entries(heroes).flatMap(([n, h]) => [...new Set(Object.values(h.strips)), n + '-front', n + '-back', n + '-side'])].map(n => { const i = new Image(); i.fetchPriority = 'low'; i.src = `pictures/${n}.webp`; return i; });
+const ready = ['cuddlez-loaf', 'gear', 'coffee-rope', 'wheel', 'wheel-open', 'door-open', ...Object.entries(heroes).flatMap(([n, h]) => [...new Set(Object.values(h.strips)), n + '-front', n + '-back', n + '-side'])].map(n => { const i = new Image(); i.fetchPriority = 'low'; i.src = `pictures/${n}.webp`; return i; });
 function stop(n) { const h = heroes[n]; h.walkId = (h.walkId || 0) + 1; h.walking = false; }
 // Resolves true on arrival, or false if something else has moved them since.
 function walk(n, x) {
@@ -135,19 +135,21 @@ const hot = (id, label, body, x, y, w, h) => `<g data-h="${id}" role="button" ta
 
 const FRAME = '#a88a8c';
 const part = (name, x, y, w, h) => `<image href="pictures/${name}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
-// The cats' pipe. It leaves the upper room and enters the lower one at the same PIPE, so the two halves meet when the rooms are stacked.
-// #joint in index.html covers the gap between the rooms. To swap in painted pipes, replace these two functions, the elbow in downSVG and #joint.
-const PIPE = 95;
-const pipeRun = (x, y1, y2) => `<path d="M${x} ${y1}V${y2}" stroke="${INK}" stroke-width="74"/><path d="M${x} ${y1}V${y2}" stroke="#7a6d72" stroke-width="60"/><path d="M${x - 20} ${y1}V${y2}" stroke="#c9a27f" stroke-width="7"/>`;
-const pipeCollar = (x, y) => `<rect x="${x - 50}" y="${y - 15}" width="100" height="30" rx="7" fill="#8d7e82" stroke="${INK}" stroke-width="7"/><path d="M${x - 40} ${y - 6}H${x + 38}" stroke="#c9a27f" stroke-width="5"/>`;
+// Bronze pipes. pipe is plain and upright; pipeUp joins left to up, pipeDown joins left to down, and flip makes that right. x and y are where the centre lines cross.
+const pipe = (x, y1, y2, k) => part('pipe', x - 37 * k, y1, 74 * k, y2 - y1);
+const bend = (name, cx, cy, w, h) => (x, y, k, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -k : k} ${k}) translate(${-cx} ${-cy})">${part(name, 0, 0, w, h)}</g>`;
+const pipeUp = bend('pipe-up', 109, 195, 159, 243), pipeDown = bend('pipe-down', 117, 50, 165, 162);
+const mouth = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="15" ry="42" fill="#0f0d18" stroke="${INK}" stroke-width="5"/><ellipse cx="${x}" cy="${y}" rx="15" ry="42" fill="none" stroke="#e8a75a" stroke-width="3"/>`;
+// The cats' pipe leaves the upper room and enters the lower one at the same PIPE, so the two halves meet when the rooms are stacked.
+// #joint in index.html covers the gap between the rooms.
+const PIPE = 95, BIG = 1.05, SMALL = .4;
 function upSVG() {
   const tiles = s.tiles.map((r, i) => `<g transform="translate(${i % 4 * 100} ${Math.floor(i / 4) * 100}) rotate(${r * 90} 50 50)"><svg width="100" height="100" viewBox="${i % 4 * 100} ${Math.floor(i / 4) * 100} 100 100"><use href="#star"/></svg></g>`).join('');
   return `<svg viewBox="0 0 1200 800"><defs><g id="star">${starDesign()}</g></defs>${backdrop('gallery')}
   ${hot('star', 'Star-pattern wall', `<g transform="translate(40 232) scale(.6)"><rect x="-20" y="-20" width="440" height="440" rx="12" fill="${FRAME}" stroke="${INK}" stroke-width="10"/><path d="M-8 406V-8H404" fill="none" stroke="${LIT}" stroke-width="7"/>${tiles}${s.star ? `<path d="M140 335V213Q140 140 200 122Q260 140 260 213V335Z" fill="#15121f" stroke="${LIT}" stroke-width="9"/>${s.hand === 'niche' ? `<g transform="translate(200 285)">${clockHand(1.500)}</g>` : ''}` : ''}</g>`, 24, 216, 272, 272)}
   ${hot('arch', 'Archway view', '', 390, 130, 410, 540)}
   ${hot('drawing', 'Old drawing', `<g transform="translate(905 205) scale(.45)"><rect x="-22" y="-22" width="644" height="494" rx="14" fill="${FRAME}" stroke="${INK}" stroke-width="13"/><path d="M-8 460V-8H606" fill="none" stroke="${LIT}" stroke-width="9"/>${oldDrawing(true)}</g>`, 893, 193, 294, 226)}
-${pipeRun(PIPE, 690, 800)}
-  ${hot('drain', 'Drain in the wall', `<g transform="translate(${PIPE - 1042} 0)"><path d="M972 690V642Q972 592 1042 590Q1112 592 1112 642V690Z" fill="#17101c" stroke="${FRAME}" stroke-width="16"/><path d="M963 690V642Q963 584 1042 581Q1121 584 1121 642V690" fill="none" stroke="${INK}" stroke-width="4"/><path d="M968 684V642Q970 588 1042 586" fill="none" stroke="${LIT}" stroke-width="4"/></g>${pipeCollar(PIPE, 700)}`, PIPE - 92, 565, 184, 140)}</svg>`;
+${hot('drain', 'Pipe going down', `${pipe(PIPE, 750, 800, BIG * .97)}${pipeDown(PIPE, 636, BIG, true)}${mouth(212, 636)}`, 24, 565, 210, 170)}</svg>`;
 }
 function downSVG() {
   const run = s.sluice, T = [430, 560, 690], f = flowing(), wide = f ? 6 + 2.6 * flow() : 0;
@@ -160,16 +162,16 @@ function downSVG() {
   ${part('tank', 372, 62, 376, 166)}
   ${run ? '<rect x="415" y="128" width="291" height="71" fill="#3f8fb0" opacity=".88"/><path class="flow" d="M418 131H703" stroke="#bfeaf0" stroke-width="7"/>' : ''}
   <g clip-path="url(#gate)"><g class="move" id="slab" style="transform:translateY(${run ? -84 : 0}px)">${part('gate', 415, 90, 291, 109)}<rect x="415" y="90" width="291" height="109" fill="none" stroke="${INK}" stroke-width="8"/><path d="M488 100V190M560 100V190M633 100V190" stroke="#4d3040" stroke-width="6"/></g></g>
-  <path d="M560 66V34H815V${run ? 278 : 238}" fill="none" stroke="${INK}" stroke-width="13"/><path d="M560 66V34H815V${run ? 278 : 238}" fill="none" stroke="#a48b63" stroke-width="7" stroke-dasharray="12 5"/><circle cx="815" cy="36" r="24" fill="#c98f3c" stroke="${INK}" stroke-width="6"/>
+  <path d="M560 66V34H787Q815 34 815 62V${run ? 278 : 238}" fill="none" stroke="${INK}" stroke-width="13"/><path d="M560 66V34H787Q815 34 815 62V${run ? 278 : 238}" fill="none" stroke="#a48b63" stroke-width="7" stroke-dasharray="12 5"/>${part('pulley', 757, 6, 60, 88)}
   ${hot('weight', 'Hanging stone weight', `<g transform="translate(0 ${run ? 40 : 0})">${part('weight', 772, 232, 86, 243)}</g>`, 757, 225, 128, 250)}
-  ${hot('pipe', 'Pipe opening', `${pipeRun(PIPE, 0, 395)}<path d="M58 390H132V440Q132 470 170 470V555H132Q58 545 58 460Z" fill="#7a6d72" stroke="${INK}" stroke-width="7"/><ellipse cx="172" cy="512" rx="21" ry="46" fill="#0f0d18" stroke="#c9a27f" stroke-width="7"/>${pipeCollar(PIPE, 392)}`, 45, 390, 165, 185)}
+  ${hot('pipe', 'Pipe opening', `${pipe(PIPE, 0, 330, BIG)}${pipeUp(PIPE, 512, BIG, true)}${mouth(204, 512)}`, 38, 390, 174, 185)}
   ${s.lunch !== 'bag' ? lunchArt : ''}
   ${hot('cup', 'Bronze cup on a chain', `${part('channel', 220, 558, 120, 32)}<path d="M280 420q24 60 16 100" fill="none" stroke="#b9bcc7" stroke-width="6" stroke-dasharray="9 5"/>${cup(280, 532, 2.700)}`, 214, 440, 134, 160)}
   ${T.map(spout).join('')}
   ${part('channel', 376, 466, 374, 62)}<path d="M392 482H746" stroke="${f ? '#7fcbe0' : '#2a2543'}" stroke-width="13"/>
-  ${hot('trough', 'End of the channel', `${f ? `<path d="M742 484Q768 486 768 520V612" fill="none" stroke="#4fa3c4" stroke-width="${wide + 5}" opacity=".6"/><path class="flow" d="M742 484Q768 486 768 520V612" fill="none" stroke="#b5e6f0" stroke-width="${wide}"/>` : ''}${part('basin', 706, 590, 132, 102)}<rect x="706" y="590" width="132" height="102" rx="5" fill="none" stroke="${INK}" stroke-width="6"/><path d="M716 600H828" stroke="${f ? '#7fcbe0' : '#2a2543'}" stroke-width="10"/>`, 698, 490, 146, 205)}
-  <path d="M838 618H878V160H930" fill="none" stroke="${INK}" stroke-width="24"/><path d="M838 618H878V160H930" fill="none" stroke="#c98f3c" stroke-width="13"/>
-  ${hot('door', 'Stone door', `${s.done ? `<path d="M905 684V420Q905 345 1010 292Q1115 345 1115 420V684Z" fill="#fff3c4"/>` : ''}${part(s.done ? 'door-open' : 'door', 892, 278, 235, 414)}`, 890, 280, 240, 412)}
+  ${hot('trough', 'End of the channel', `${f ? `<path d="M742 484Q768 486 768 520V620" fill="none" stroke="#4fa3c4" stroke-width="${wide + 5}" opacity=".6"/><path class="flow" d="M742 484Q768 486 768 520V620" fill="none" stroke="#b5e6f0" stroke-width="${wide}"/>` : ''}${part('trough', 694, 606, 156, 86)}${f ? '<path d="M711 626Q712 613 724 613H820Q832 613 833 626Z" fill="#7fcbe0"/>' : ''}`, 698, 490, 146, 205)}
+  ${pipe(878, 210, 580, SMALL)}${pipeDown(878, 160, SMALL, true)}${pipeUp(878, 650, SMALL)}
+  ${hot('door', 'Stone door', `${s.done ? `<path d="M900 690V420Q900 345 1010 294Q1119 345 1119 420V690Z" fill="#fff3c4"/>` : ''}${s.done ? part('door-open', 848, 278, 323, 414) : part('door', 892, 278, 235, 414)}`, 890, 280, 240, 412)}
   ${hot('clock', 'Water clock', `${part('clock', 906, 56, 208, 208)}<path d="M1010 160V75A85 85 0 0 1 1052.500 86.400Z" fill="#d8402a" style="mix-blend-mode:multiply"/>
   <g transform="translate(1010 160)"><g id="dial" style="transform:rotate(${s.done ? 30 : 0}deg)">${s.hand === 'clock' ? clockHand(.85) : ''}</g><rect x="-10" y="-10" width="20" height="20" fill="#7a4a24" stroke="${INK}" stroke-width="4"/></g>`, 908, 55, 204, 210)}</svg>`;
 }
@@ -199,7 +201,7 @@ $('#bar').onclick = e => {
 };
 
 // ---------- things you can touch ----------
-const STAND = { star: 395, arch: 660, drain: 330, drawing: 780, pipe: 410, cup: 405, weight: 545, tap0: 325, tap1: 325, tap2: 830, trough: 880, door: 830, clock: 850 };
+const STAND = { star: 395, arch: 660, drain: 370, drawing: 780, pipe: 410, cup: 405, weight: 545, tap0: 325, tap1: 325, tap2: 830, trough: 880, door: 830, clock: 850 };
 // Which way they turn once there. Anything not listed is straight ahead of them.
 const FACE = { star: -1, drain: -1, drawing: 1, pipe: -1, cup: -1, weight: 1, tap0: 1, tap1: 1, tap2: -1, trough: -1, door: 1 };
 const UP = ['star', 'arch', 'drain', 'drawing'], upstairs = id => heroes[id] ? heroes[id].level === 'up' : UP.includes(id);
@@ -255,7 +257,7 @@ function look(id) {
     return say('g:Every line meets now. I could look at it all evening.');
   }
   if (id === 'arch') return say('g:The whole city, going gold. Worth the climb.', 'c:Describe it to me. I have a wall.');
-  if (id === 'drain') return s.hand === 'glitter' ? say('g:It comes out by Coffee. Too narrow for my arm.', 'g:Not too narrow for a cat, though.') : say('g:A drain. It goes all the way down to Coffee.', 'c:I can hear you breathing.');
+  if (id === 'drain') return s.hand === 'glitter' ? say('g:It comes out by Coffee. Too narrow for my arm.', 'g:Not too narrow for a cat, though.') : say('g:An old pipe. It goes all the way down to Coffee.', 'c:I can hear you breathing.');
   if (id === 'drawing') return drawing();
   if (id === 'pipe') return s.lunch === 'bag' ? say('c:A pipe, just wide enough for something small. It comes straight down from Glitter.', 'c:Anyone who came through it would want a snack at the end.') : say(s.hand === 'coffee' || s.hand === 'clock' ? 'c:Delivery complete. The driver is eating.' : 'c:The strawberries are still there. For now.');
   if (id === 'cup') return say('c:A bronze cup on a chain. Somebody wanted this one kept.', 'g:It looks like the cups in the drawing up here.');
@@ -276,12 +278,12 @@ async function pull() {
   say('c:The gate is up! There is water behind those spouts now.', 'g:I heard that from here. Well pulled.');
 }
 async function sendCat() {
-  if (s.lunch === 'bag') return say('g:Cuddlez looks at the pointer, then at the drain, then shuts her eyes.', 'g:There would have to be something good at the other end. Something healthy. She is strange like that.');
+  if (s.lunch === 'bag') return say('g:Cuddlez looks at the pointer, then at the pipe, then shuts her eyes.', 'g:There would have to be something good at the other end. Something healthy. She is strange like that.');
   if (!petted) return say('g:She can smell the strawberries. She is also waiting to be asked nicely.', 'g:Business later. Affection first.');
   busy = true; say('g:Take this to Coffee, please. Yes, the strawberries are for you.');
   const c = heroes.cuddlez; c.pose = 'side';
   c.el.innerHTML = `<svg viewBox="0 0 414 256"><g transform="translate(50 98) rotate(100) scale(1.300)">${clockHand()}</g></svg>`; place('cuddlez');
-  await walk('cuddlez', 165); await squeeze(c, 'cuddlez', { x: PIPE, y: 692, k: .4 }, 700);
+  await walk('cuddlez', 290); await squeeze(c, 'cuddlez', { x: 225, y: 688, k: .36 }, 600);
   c.hidden = true; drawHero('cuddlez'); SND.tap(); await wait(900);
   Object.assign(c, { hidden: false, level: 'down', x: 190, y: 556, k: .34, dir: 1 }); place('cuddlez'); SND.tap();
   await squeeze(c, 'cuddlez', { x: 265, y: BELOW.y, k: .6 }, 520, 30);
@@ -347,7 +349,7 @@ async function runClock() {
   await wait(3600); if (s.done && !dlg.open) ending();
 }
 function ending() {
-  open(`<div id="end"><h2>The water clock is running</h2><div class="pair"><img class="cat" src="pictures/snax-back.webp" alt="Snax, seen from behind"><img src="pictures/glitter-back.webp" alt="Glitter, seen from behind"><img src="pictures/coffee-back.webp" alt="Coffee, seen from behind"><img class="cat" src="pictures/cuddlez-back.webp" alt="Cuddlez, seen from behind"></div><p>Behind the door is a single brass gear, wrapped in a note: <b>&ldquo;For her. It takes two.&rdquo;</b></p><p>To be continued.</p><div class="row"><button type="button" data-close>Look around</button><button type="button" class="go" id="again">Play again</button></div></div>`);
+  open(`<div id="end"><h2>The water clock is running</h2><div class="pair"><img class="cat" src="pictures/snax-back.webp" alt="Snax, seen from behind"><img src="pictures/glitter-back.webp" alt="Glitter, seen from behind"><img src="pictures/coffee-back.webp" alt="Coffee, seen from behind"><img class="cat" src="pictures/cuddlez-back.webp" alt="Cuddlez, seen from behind"></div><p><img class="gear" src="pictures/gear.webp" alt="">Behind the door is a single brass gear, wrapped in a note: <b>&ldquo;For her. It takes two.&rdquo;</b></p><p>To be continued.</p><div class="row"><button type="button" data-close>Look around</button><button type="button" class="go" id="again">Play again</button></div></div>`);
   $('#again').onclick = reset;
 }
 function reset() { s = fresh(); chalk = [0, 0, 0]; saveChalk(); petted = false; held = null; ringOn = null; touchId++; busy = false; Object.keys(heroes).forEach(n => { stop(n); clearTimeout(heroes[n].timer); }); heroes.glitter.x = 700; heroes.coffee.x = 1010; heroes.snax.x = SEAT; if (dlg.open) dlg.close(); draw(); pose('glitter', 'front'); pose('coffee', 'front'); pose('snax', 'back'); intro(); }
@@ -357,7 +359,7 @@ $('#restart').onclick = () => {
 };
 
 // ---------- the cats' hints: where to look, never what to do ----------
-const SEAT = heroes.snax.x, STARE = { star: [300, -1], drawing: [880, 1], drain: [270, -1] };
+const SEAT = heroes.snax.x, STARE = { star: [300, -1], drawing: [880, 1], drain: [310, -1] };
 // Whoever is on that level goes and stares at it. Until Cuddlez is below, both cats stare down from above.
 async function stare(id) {
   if (STARE[id]) {
