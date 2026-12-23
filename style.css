@@ -23,7 +23,7 @@ header button{font-size:15px;padding:4px 10px}
 #joint{display:none;position:absolute;width:calc(101px*var(--k));height:calc(8px + 45px*var(--k));transform:translate(-50%,-50%);background:url(pictures/collar.webp) 0 0/100% 100%;pointer-events:none}
 .stacked>#joint{display:block}
 .hearts{position:absolute;width:120px;height:60px;pointer-events:none;z-index:2}
-.hearts i{position:absolute;left:0;bottom:0;font:normal 46px/1 system-ui,sans-serif;color:#ff7d8c;-webkit-text-stroke:3px #17131f;paint-order:stroke fill;opacity:0;animation:heart 1.4s ease-out}
+.hearts i{position:absolute;left:0;bottom:0;width:42px;height:37px;background:url(pictures/heart.webp) 0 0/100% 100%;opacity:0;animation:heart 1.4s ease-out}
 .hearts i:nth-child(2){left:42px;animation-delay:.2s}.hearts i:nth-child(3){left:82px;animation-delay:.4s}
 @keyframes heart{25%{opacity:1}to{opacity:0;transform:translateY(-70px)}}
 .who{position:absolute;pointer-events:none;background-repeat:no-repeat;transform-origin:50% 100%}
@@ -36,8 +36,8 @@ header button{font-size:15px;padding:4px 10px}
 [data-h]{cursor:pointer;outline-offset:4px}
 .ring{fill:none;stroke:#fff3c4;stroke-width:9;stroke-dasharray:26 16;animation:spin 1.2s linear infinite;pointer-events:none}
 @keyframes spin{to{stroke-dashoffset:-84}}
-.flow{stroke-dasharray:34 12;animation:flow .5s linear infinite}
-@keyframes flow{to{stroke-dashoffset:-46}}
+.pour{animation:pour .7s linear infinite}
+@keyframes pour{from{transform:translateY(calc(-1*var(--t)))}to{transform:none}}
 .move{transition:transform 1.4s ease-in-out}
 #talk{display:grid;grid-template-columns:52px 1fr 16px;gap:10px;align-items:center;text-align:left;margin:6px 10px 0;height:76px;padding:4px 10px;border-radius:12px;font-size:17px;line-height:1.2}
 #talk img{width:52px;height:52px;border-radius:50%;background:#8b83b8;object-fit:cover}
@@ -48,7 +48,7 @@ header button{font-size:15px;padding:4px 10px}
 #bar .hero{padding:0;width:58px;border-radius:50%;overflow:hidden;background:#8b83b8}
 #bar .hero img{width:100%;height:100%;display:block}
 #bar .hero[aria-pressed=true]{border:3px solid var(--gold)}
-#bar .item{width:66px;height:58px;padding:2px;flex-direction:column;gap:0;font-size:13px;line-height:1;justify-content:center}
+#bar .item{flex:0 1 66px;min-width:48px;height:58px;padding:2px;flex-direction:column;gap:0;font-size:13px;line-height:1;justify-content:center}
 #bar .item svg{width:36px;height:34px}
 #bar .item[aria-pressed=true]{border-color:var(--gold);background:var(--plum)}
 #bar hr{width:2px;height:40px;border:0;background:#4a4568;margin:0 2px;flex:none}
@@ -69,7 +69,7 @@ dialog .go{background:var(--plum);border-color:var(--gold)}
 #end .gear{height:58px;float:right;margin:0 0 4px 12px}
 #end .pair{display:flex;justify-content:center;align-items:flex-end;gap:4px;padding:16px 8px 0;border-radius:10px;background:radial-gradient(circle at 50% 45%,#fff0b8,#f2ae55 38%,#7a3f6b 78%)}
 @media(max-width:480px){h1{font-size:18px}header{gap:5px;padding:5px 8px}header button{padding:4px 8px;font-size:14px}}
-@media(prefers-reduced-motion:reduce){.ring,.flow{animation:none}.hearts i{animation:none;opacity:1}.move,#tiles svg{transition:none}}
+@media(prefers-reduced-motion:reduce){.ring,.pour{animation:none}.hearts i{animation:none;opacity:1}.move,#tiles svg{transition:none}}
 @media(max-width:480px) and (min-height:780px){#talk{height:96px}}/* full screen: room for a third line */
 /* A phone on its side: both rooms fill the screen, and everything else shares one slim row underneath. */
 @media(orientation:landscape) and (max-height:480px){
@@ -86,6 +86,7 @@ dialog .go{background:var(--plum);border-color:var(--gold)}
   #talk img{width:38px;height:38px}#talk b{display:none}
   #bar{grid-area:bar;padding:4px 0 0;gap:4px;overflow:visible}
   #bar button{height:52px}#bar .hero{width:52px}#bar .item{width:54px;height:52px}#bar .item svg{width:32px;height:30px}
+  #bar{max-width:47vw;overflow-x:auto}#bar .item{flex-basis:54px}
   #bar hr{display:none}
   .tag{left:6px;top:4px;font-size:12px;padding:0 7px}
   dialog{width:min(94vw,680px,100vw - 2*max(var(--left),var(--right)));max-height:96dvh;padding:10px 12px}
