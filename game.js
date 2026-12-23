@@ -92,7 +92,7 @@ function drawHero(n, dist = -1, pose = heroes[n].pose || 'front') {
 }
 function pose(n, p, dir) { const h = heroes[n]; h.pose = p; if (h.walking) return; if (dir) h.dir = dir; drawHero(n); }
 // Have every picture ready before it is first needed, so nobody blinks out mid-step.
-const ready = ['cuddlez-loaf', 'gear', 'coffee-rope', 'wheel', 'wheel-open', 'door-open', ...Object.entries(heroes).flatMap(([n, h]) => [...new Set(Object.values(h.strips)), n + '-front', n + '-back', n + '-side'])].map(n => { const i = new Image(); i.fetchPriority = 'low'; i.src = `pictures/${n}.webp`; return i; });
+const ready = ['cuddlez-loaf', 'gear', 'rope', 'treats', 'bottle-open', 'coffee-rope', 'wheel', 'wheel-open', 'door-open', ...Object.entries(heroes).flatMap(([n, h]) => [...new Set(Object.values(h.strips)), n + '-front', n + '-back', n + '-side'])].map(n => { const i = new Image(); i.fetchPriority = 'low'; i.src = `pictures/${n}.webp`; return i; });
 function stop(n) { const h = heroes[n]; h.walkId = (h.walkId || 0) + 1; h.walking = false; }
 // Resolves true on arrival, or false if something else has moved them since.
 function walk(n, x) {
@@ -143,6 +143,8 @@ const mouth = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="15" ry="42" fill="#0f0
 // The cats' pipe leaves the upper room and enters the lower one at the same PIPE, so the two halves meet when the rooms are stacked.
 // #joint in index.html covers the gap between the rooms.
 const PIPE = 95, BIG = 1.05, SMALL = .4;
+// A chain hanging from y1 to y2, w wide.
+const chain = (x, y1, y2, w) => { const n = Math.max(1, Math.round((y2 - y1) / (w * 1.47))), h = (y2 - y1) / n; return Array.from({ length: n }, (_, i) => part('chain', x - w / 2, y1 + i * h - .3, w, h + .6)).join(''); };
 function upSVG() {
   const tiles = s.tiles.map((r, i) => `<g transform="translate(${i % 4 * 100} ${Math.floor(i / 4) * 100}) rotate(${r * 90} 50 50)"><svg width="100" height="100" viewBox="${i % 4 * 100} ${Math.floor(i / 4) * 100} 100 100"><use href="#star"/></svg></g>`).join('');
   return `<svg viewBox="0 0 1200 800"><defs><g id="star">${starDesign()}</g></defs>${backdrop('gallery')}
@@ -162,18 +164,18 @@ function downSVG() {
   ${part('tank', 372, 62, 376, 166)}
   ${run ? '<rect x="415" y="128" width="291" height="71" fill="#3f8fb0" opacity=".88"/><path class="flow" d="M418 131H703" stroke="#bfeaf0" stroke-width="7"/>' : ''}
   <g clip-path="url(#gate)"><g class="move" id="slab" style="transform:translateY(${run ? -84 : 0}px)">${part('gate', 415, 90, 291, 109)}<rect x="415" y="90" width="291" height="109" fill="none" stroke="${INK}" stroke-width="8"/><path d="M488 100V190M560 100V190M633 100V190" stroke="#4d3040" stroke-width="6"/></g></g>
-  <path d="M560 66V34H787Q815 34 815 62V${run ? 278 : 238}" fill="none" stroke="${INK}" stroke-width="13"/><path d="M560 66V34H787Q815 34 815 62V${run ? 278 : 238}" fill="none" stroke="#a48b63" stroke-width="7" stroke-dasharray="12 5"/>${part('pulley', 757, 6, 60, 88)}
+  ${chain(560, 62, 92, 22)}<g transform="translate(588 34) rotate(-90)">${chain(0, 0, 199, 22)}</g>${chain(815, 62, run ? 280 : 240, 22)}${part('pulley', 558, 6, 60, 88)}${part('pulley', 757, 6, 60, 88)}
   ${hot('weight', 'Hanging stone weight', `<g transform="translate(0 ${run ? 40 : 0})">${part('weight', 772, 232, 86, 243)}</g>`, 757, 225, 128, 250)}
   ${hot('pipe', 'Pipe opening', `${pipe(PIPE, 0, 330, BIG)}${pipeUp(PIPE, 512, BIG, true)}${mouth(204, 512)}`, 38, 390, 174, 185)}
   ${s.lunch !== 'bag' ? lunchArt : ''}
-  ${hot('cup', 'Bronze cup on a chain', `${part('channel', 220, 558, 120, 32)}<path d="M280 420q24 60 16 100" fill="none" stroke="#b9bcc7" stroke-width="6" stroke-dasharray="9 5"/>${cup(280, 532, 2.700)}`, 214, 440, 134, 160)}
+  ${hot('cup', 'Bronze cup on a chain', `${part('channel', 220, 558, 120, 32)}${chain(280, 424, 512, 15)}<circle cx="280" cy="424" r="9" fill="#c98f3c" stroke="${INK}" stroke-width="4"/>${cup(280, 530, 2.9)}`, 214, 440, 134, 160)}
   ${T.map(spout).join('')}
   ${part('channel', 376, 466, 374, 62)}<path d="M392 482H746" stroke="${f ? '#7fcbe0' : '#2a2543'}" stroke-width="13"/>
   ${hot('trough', 'End of the channel', `${f ? `<path d="M742 484Q768 486 768 520V620" fill="none" stroke="#4fa3c4" stroke-width="${wide + 5}" opacity=".6"/><path class="flow" d="M742 484Q768 486 768 520V620" fill="none" stroke="#b5e6f0" stroke-width="${wide}"/>` : ''}${part('trough', 694, 606, 156, 86)}${f ? '<path d="M711 626Q712 613 724 613H820Q832 613 833 626Z" fill="#7fcbe0"/>' : ''}`, 698, 490, 146, 205)}
-  ${pipe(878, 210, 580, SMALL)}${pipeDown(878, 160, SMALL, true)}${pipeUp(878, 650, SMALL)}
+  ${pipe(878, 203, 580, SMALL)}${pipeDown(878, 160, SMALL, true)}${pipeUp(878, 650, SMALL)}
   ${hot('door', 'Stone door', `${s.done ? `<path d="M900 690V420Q900 345 1010 294Q1119 345 1119 420V690Z" fill="#fff3c4"/>` : ''}${s.done ? part('door-open', 848, 278, 323, 414) : part('door', 892, 278, 235, 414)}`, 890, 280, 240, 412)}
   ${hot('clock', 'Water clock', `${part('clock', 906, 56, 208, 208)}<path d="M1010 160V75A85 85 0 0 1 1052.500 86.400Z" fill="#d8402a" style="mix-blend-mode:multiply"/>
-  <g transform="translate(1010 160)"><g id="dial" style="transform:rotate(${s.done ? 30 : 0}deg)">${s.hand === 'clock' ? clockHand(.85) : ''}</g><rect x="-10" y="-10" width="20" height="20" fill="#7a4a24" stroke="${INK}" stroke-width="4"/></g>`, 908, 55, 204, 210)}</svg>`;
+  <g transform="translate(1010 160)"><g id="dial" style="transform:rotate(${s.done ? 30 : 0}deg)">${s.hand === 'clock' ? clockHand('1.5 .88') : ''}</g><rect x="-10" y="-10" width="20" height="20" fill="#7a4a24" stroke="${INK}" stroke-width="4"/></g>`, 908, 55, 204, 210)}</svg>`;
 }
 function draw() {
   for (const [l, f] of [['up', upSVG], ['down', downSVG]]) { const w = world(l); w.querySelector('svg')?.remove(); w.insertAdjacentHTML('afterbegin', f()); }
@@ -253,7 +255,7 @@ function look(id) {
   if (PET[id]) return pet(id);
   if (id === 'star') {
     if (!s.star) return starWall();
-    if (s.hand === 'niche') { s.hand = 'glitter'; SND.good(); draw(); return say('g:A bronze pointer with a crescent moon on it. It has a square hole in the end.', 'c:The clock down here has a square peg and no pointer.'); }
+    if (s.hand === 'niche') { s.hand = 'glitter'; SND.good(); draw(); return say('g:A bronze pointer, as sharp as a needle. It has a square hole in the end.', 'c:The clock down here has a square peg and no pointer.'); }
     return say('g:Every line meets now. I could look at it all evening.');
   }
   if (id === 'arch') return say('g:The whole city, going gold. Worth the climb.', 'c:Describe it to me. I have a wall.');
@@ -271,7 +273,7 @@ function look(id) {
 async function pull() {
   busy = true; const h = heroes.coffee; h.x = 545; pose('coffee', 'rope');
   const svg = $('[data-level=down] svg'), y = h.y - 539 * K + 176 * K;
-  svg.insertAdjacentHTML('beforeend', `<path d="M740 ${y}L812 ${y - 4}" stroke="${INK}" stroke-width="15"/><path d="M740 ${y}L812 ${y - 4}" stroke="#d9ae62" stroke-width="10" stroke-dasharray="9 2"/>`);
+  svg.insertAdjacentHTML('beforeend', part('rope', 736, y - 11, 80, 18));
   say('c:And... heave!'); clearTimeout(nextLine.turn); SND.stone(); await wait(700);
   $('#slab').style.transform = 'translateY(-84px)'; SND.stone(); await wait(1500);
   s.sluice = true; busy = false; draw(); pose('coffee', 'front'); SND.water();
@@ -320,8 +322,8 @@ function drawing() {
 function measure() {
   if (!flowing()) return say('c:Bone dry. Nothing to fill it with.');
   const F = flow(), alone = s.taps.filter(Boolean).length === 1, ticks = Array.from({ length: 12 }, (_, i) => `<path d="M0-88V-74" transform="rotate(${i * 30})" stroke="#e9e4f2" stroke-width="${i % 3 ? 4 : 8}"/>`).join('');
-  open(`<h2>Bottle and watch</h2><svg class="pic" viewBox="0 0 500 290" role="img" aria-label="Coffee's bottle filling beside his watch"><rect width="500" height="290" rx="10" fill="#4f4d80"/><path class="flow" id="jet" d="M120 0V70" stroke="#b5e6f0" stroke-width="${6 + 2 * F}"/>
-  <clipPath id="bot"><path d="M78 118Q78 88 100 82V58H140V82Q162 88 162 118V262H78Z"/></clipPath><g clip-path="url(#bot)"><rect x="70" y="50" width="100" height="220" fill="#d5d8e0"/><rect id="fill" x="70" y="262" width="100" height="220" fill="#4fa3c4"/></g><path d="M78 118Q78 88 100 82V58H140V82Q162 88 162 118V262H78Z" fill="none" stroke="${INK}" stroke-width="7"/>
+  open(`<h2>Bottle and watch</h2><svg class="pic" viewBox="0 0 500 290" role="img" aria-label="Coffee's bottle filling beside his watch"><rect width="500" height="290" rx="10" fill="#4f4d80"/><path class="flow" id="jet" d="M120 0V64" stroke="#b5e6f0" stroke-width="${6 + 2 * F}"/>
+  <clipPath id="bot"><path d="M76 130Q76 108 97 96V66H144V96Q164 108 164 130V248Q164 261 150 261H90Q76 261 76 248Z"/></clipPath>${part('bottle-open', 69, 62, 102, 205)}<ellipse cx="120" cy="64" rx="27" ry="7" fill="#2b2a33" stroke="${INK}" stroke-width="4"/><g clip-path="url(#bot)"><rect id="fill" x="70" y="262" width="100" height="220" fill="#3f9cc4" opacity=".82"/></g>
   <g transform="translate(345 130)"><path d="M-44-130H44V150H-44Z" fill="#20202a" stroke="${INK}" stroke-width="6"/><circle r="104" fill="#15151d" stroke="#5a5a6b" stroke-width="9"/>${ticks}<path id="sec" d="M0 14V-70" stroke="${GOLD}" stroke-width="7" stroke-linecap="round"/><circle r="9" fill="${GOLD}"/><rect x="-42" y="26" width="84" height="34" rx="6" fill="#bcd6b6"/><text id="time" y="52" text-anchor="middle" font-family="monospace" font-weight="700" font-size="27" fill="#15151d">0:00</text></g></svg><p id="res">Filling and emptying the bottle for one minute...</p><p id="tally" aria-hidden="true"></p>${DONE}`);
   const t0 = performance.now(), dur = 5200, BOTTLE = `<svg viewBox="8 0 24 40" width="22" height="37">${ICON.bottle}</svg>`; SND.water();
   let full = 0; clearInterval(open.timer);
